@@ -1,5 +1,5 @@
 /****************************************
- * C-ploration 1 for CS 271
+ * C-ploration 2 for CS 271
  * 
  * [NAME] Tyler Silva
  * [TERM] FALL 2026
@@ -9,115 +9,125 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
+#include <ctype.h>
 
-/* Function: add
+#define MAX_LIMIT 200  /* max size for static string */
+
+
+/* Function: length
  * -------------
- * calculates the sum from 0..N. 
- *   e.g., add(5) => 15
- *  
- * n:   size of the given array
+ * find the length of a char* string from scratch
+ *   note: do not use strlen() library function!
  *
- * returns: sum of values 1 to N
+ * txt: the string (character array)
+ *
+ * returns: the length of the string
  */
-int add(int n) {
-    int result = 0; 
-    for (int i = 0; i <= n; i++) {
-        result += i; 
-    }
-    return result;
+int length(char* txt) {
+	
+	int len = 0;
+	
+	for (int i = 0; txt[i] != '\0'; i++) { 
+		len++;
+	}
 
-}   
-
-
-/* Function: fib
- * -------------
- * calculates the Nth Fibonacci number using recursion. 
- *   e.g., fib(10) => 55
- *
- * n: the Fibonacci number to calculate
- *
- * returns: Nth Fibonacci number
- */
-int fib(int n) {
-
-    int result = 0; 
-    if (n <= 0) return result; 
-    if (n == 1) return result + 1;
-    result = fib(n - 2) + fib(n - 1); 
-    return result;
-}
- 
- 
-/* Function: max
- * -------------
- * find the largest value in an array. 
- *   e.g., max([1,3,2,5,4], 5) => 5
- *
- * arr: array of integers 
- * n:   size of arr
- *
- * returns: largest value in arr
- */
-int max(int arr[], int n) { 
-
-    int biggest = arr[0];  
-
-    for (int i = 0; i < n; i++) { 
-        if ( arr[i] > biggest) { 
-            biggest = arr[i]; 
-        } 
-    }
-    return biggest;
-}
-/* Function: sum
- * -------------
- * calculates the sum of values in an array. 
- *   e.g., sum([1,3,2,5,4], 5) => 15
- *
- * arr: array of integers
- * n:   size of arr
- *
- * returns: sum of values in arr
- */
-int sum(int arr[], int n) {
-
-    int total = 0; 
-    
-    for (int i = 0; i < n; i++) { 
-        total += arr[i]; 
-    }
-    return total;
+	return len;  
 }
 
 
-/* Function: pie
+/* Function: welcome
  * -------------
- * estimate PI using Leibniz formula.
- *   e.g. pie(5) => 3.339683
+ * concatenates a welcome message together
+ *   - add hello variable
+ *   - add a single space (between words)
+ *   - add user provided name
+ *   - add a single exclamation point
  *
- * Leibniz formula
- *     π/4 = 1 - 1/3 + 1/5 - 1/7 + 1/9 - ...
- *  
- * n: number of terms to use in Leibiz formula
+ * hello: string containing "hello"
+ * name: string containing the name
  *
+ * returns: "Hello NAME!", based on a given NAME 
  */
-double pie(long int n) {
+char *welcome(char* hello, char* name) {
+	// dynamically allocate a new string
+	char *message = malloc(sizeof(char)*MAX_LIMIT);
+		
+	printf("%s %s!", hello, name);
 
-    double sum = 0.0; 
+	return message;	
+}
 
-    for (int i = 0; i < n; i++) { 
-        double denominator = (i * 2) + 1; 
-        if (i % 2 == 0) { 
-            sum += 1 / denominator;
-        } else { 
-            sum -= 1 / denominator;
-        }
-    }
 
-    double pie_result = 4 * sum;
-    return pie_result;
-} 
+/* Function: reverse
+ * -------------
+ * reverses a string
+ *   note: we are using "pass-by-pointer" to save result
+ *
+ * txt: string to reverse
+ * result: empty string in which to store result
+ *
+ * returns: nothing. result contains the reversed string.
+ */
+void reverse(char* txt, char* result) {
+
+	for (int i = length(txt) - 1; i >= 0; i--) { 
+		result[length(txt) - 1 - i] = txt[i]; 
+	}
+	result[length(txt)] = '\0'; 
+}
+
+
+/* Function: vowels
+ * -------------
+ * count the number of vowels in the string
+ *   - a, e, i, o, or u
+ *
+ * txt: string in which to count vowels
+ *
+ * returns: integer count of vowels
+ */
+int vowels(char* txt) {
+	int vowel = 0;
+
+	for (int i = 0; txt[i] != '\0'; i++) {
+		char a = tolower(txt[i]); 
+
+		if (a == 'a' || a == 'e' || a == 'i' || a == 'o' || a == 'u') { 
+			vowel++; 
+		}
+	}
+	return vowel;
+}
+
+
+/* Function: quartile
+ * -------------
+ * determines which quarter of the alphabet we find the name
+ *   - A-F => 1
+ *   - G-L => 2
+ *   - M-R => 3
+ *   - S-Z => 4
+ *
+ * Use the strcmp method from string.h
+ *
+ * name: string to check place in alphabet
+ *
+ * returns: integer quarter [1..4]
+ */
+int quartile(char* name) {
+
+	if (strcmp(name, "G") < 0) { 
+		return 1;
+	}
+	if (strcmp(name, "M") < 0) { 
+		return 2;
+	}
+	if (strcmp(name, "S") < 0) { 
+		return 3;
+	} else { return 4; }
+
+	return 0; 
+}
 
 
 /* Function: main
@@ -127,13 +137,6 @@ double pie(long int n) {
  * =========================
  * DO NOT EDIT MAIN FUNCTION
  * =========================
- *
- * usage:
- *  -add N            : sum 0..N
- *  -fib N            : find Nth Fibonacci
- *  -max X1 X2 ... XN : largest value in array [X1, X2, ..., XN]
- *  -sum X1 X2 ... XN : add values in array [X1, X2, ..., XN] 
- *  -pie N            : estimate PI using N terms
  * 
  * argc: number of arguments
  * argv: array of arguments (array of array of chars)
@@ -142,51 +145,59 @@ double pie(long int n) {
  */
 int main(int argc, char** argv)
 {
-    // note: argv[0] is always the function name; in this case "main"
-    //   thus, the first argument will be argv[1]
-    if (argc < 3){
-        // generate error: we require at least two arguments
-        fprintf(stderr, "[error] Insufficient arguments.\n");
-        return -1;
-    }
-    
-    if (argv[1][0] != '-'){
-        // generate error: we require a command that starts with hyphen
-        fprintf(stderr, "[error] Unknown command %s. Did you forget '-'?\n", argv[1]);
-        return -1;
-    }
-    
-    // put remaining args into int array
-    int offset = 2;
-    int n = argc - offset;
-    int* arr = malloc((n)*sizeof(int)); 
-    for(int j=offset; j<argc; j++)
-        arr[j-offset] = atoi(argv[j]);
-        
-    if (!strcmp(argv[1], "-add")){ 
-        // find the sum of 1..N 
-        int result = add(arr[0]);
-        printf("Sum of 1 to %d is %d.\n", arr[0], result);
-    }else if (!strcmp(argv[1], "-fib")){ 
-        // find the Nth Fibonacci number
-        int result = fib(arr[0]);
-        printf("Fibonacci of %d is %d.\n", arr[0], result);
-    }else if (!strcmp(argv[1], "-sum")){ 
-        // find the sum of the arguments
-        int total = sum(arr, n);
-        printf("Sum of the numbers is %d.\n", total);
-    }else if (!strcmp(argv[1], "-max")){
-        // find the largest number of the arguments
-        int biggest = max(arr, n);
-        printf("Largest number is %d.\n", biggest);
-    }else if (!strcmp(argv[1], "-pie")){ 
-        // approximate PI with Leibniz
-        double pie_result = pie(arr[0]);
-        printf("PI(e) is %.6f.\n", pie_result);
-    }else{
-        // incorrect command, exit with error
-        fprintf(stderr, "[error] Unknown command %s.\n", argv[1]);
-        return 1;
-    }
+	// declare a string with value
+	char hello[] = "Hello";
+	// declare an empty string of max size
+	char name[MAX_LIMIT];
+	
+	// prompt user for name
+	printf("What is your name? ");
+	// the [^\n] means to discard the newline character
+	scanf("%[^\n]s", name);  
+	// make sure name starts with a capital letter
+	name[0] = toupper((unsigned char)name[0]);
+	
+	// when no arguments given
+	if (argc < 2){
+		// Task 1: display welcome
+		char *greeting = welcome(hello, name);
+		printf("%s\n", greeting);
+
+		// Task 2: count characters 
+		int len = length(name);
+		printf("%s is %d characters long.\n", name, len);
+		
+		// Task 3: reverse string
+		char backwards[length(name)]; 
+		reverse(name, backwards);
+		printf("%s backwards is %s.\n", name, backwards);
+		
+		// Task 4: count vowels
+		printf("%s contains %d vowels.\n", name, vowels(name));	
+		
+		// Task 5: find which quarter of the alphabet
+		printf("%s is in quartile #%d alphabetically.\n", name, quartile(name));		
+	}else{
+		/******************************
+		 *  USED BY GRADESCOPE TESTS  *
+		 *****************************/
+		if (!strcmp(argv[1], "-count")){ 
+			printf("%d\n", length(name));
+		}else if (!strcmp(argv[1], "-greeting")){ 
+			printf("%s\n", welcome(hello, name));			
+		}else if (!strcmp(argv[1], "-reverse")){ 
+			char backwards[length(name)]; 
+			reverse(name, backwards);
+			printf("%s\n", backwards);
+		}else if (!strcmp(argv[1], "-vowel")){ 
+			printf("%d\n", vowels(name));				
+		}else if (!strcmp(argv[1], "-quartile")){ 
+			printf("%d\n", quartile(name));			
+		}else{
+			// incorrect command, exit with error
+			fprintf(stderr, "[error] Unknown command %s.\n", argv[1]);
+			return 1;
+		}		
+	}
     return 0;
 }
