@@ -1,8 +1,8 @@
 /****************************************
  * C-ploration 4 for CS 271
  * 
- * [NAME] $YOUR_NAME$
- * [TERM] FALL $YEAR$
+ * [NAME] Tyler Silva
+ * [TERM] FALL 2026
  * 
  ****************************************/
 #include "parser.h"
@@ -50,6 +50,39 @@ void parse(FILE * file){
 		if (!*line) { 
 			continue;
 		}
-		printf("%s\n", line);
+		char inst_type; 
+
+		if (is_Atype(line)) { 
+			inst_type = 'A'; 
+		} else if (is_label(line)) { 
+			inst_type = 'L'; 
+		} else if (is_Ctype(line)) { 
+			inst_type = 'C';
+		} else { 
+			continue;
+		}
+		printf("%c  %s\n", inst_type, line); 
 	}
 }
+
+bool is_Atype(const char *line) { 
+	return line[0] == '@'; 
+}
+
+bool is_label(const char *line) { 
+	size_t length = strlen(line); 
+
+	return length >= 2 
+		&& line[0] == '('
+		&& line [length - 1] == ')';
+}
+
+bool is_Ctype(const char *line) { 
+	return !is_Atype(line) && !is_label(line);
+}
+
+
+
+
+
+

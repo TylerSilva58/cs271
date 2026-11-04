@@ -1,8 +1,8 @@
 /****************************************
  * C-ploration 4 for CS 271
  * 
- * [NAME] $YOUR_NAME$
- * [TERM] FALL $YEAR$
+ * [NAME] Tyler Silva	
+ * [TERM] FALL 2026
  * 
  ****************************************/
 #include "parser.h"
@@ -18,6 +18,7 @@ int main(int argc, const char *argv[]) {
 		return 1;
 	}
 	parse(file);
+	
 	fclose(file);
 	return 0;
 }
