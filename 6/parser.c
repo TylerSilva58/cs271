@@ -1,5 +1,5 @@
 /****************************************
- * C-ploration 4 for CS 271
+ * C-ploration for CS 271
  * 
  * [NAME] Tyler Silva
  * [TERM] FALL 2026
@@ -47,15 +47,22 @@ void parse(FILE * file){
 
 	while (fgets(line, sizeof(line), file)) {
 		strip(line);
+
 		if (!*line) { 
 			continue;
 		}
+
 		char inst_type; 
 
 		if (is_Atype(line)) { 
 			inst_type = 'A'; 
 		} else if (is_label(line)) { 
-			inst_type = 'L'; 
+			inst_type = 'L';
+
+			char label[MAX_LABEL_LENGTH + 1]; 
+			extract_label(line, label); 
+			strcpy(line, label); 
+
 		} else if (is_Ctype(line)) { 
 			inst_type = 'C';
 		} else { 
@@ -81,6 +88,18 @@ bool is_Ctype(const char *line) {
 	return !is_Atype(line) && !is_label(line);
 }
 
+char *extract_label(const char *line, char *label) { 
+	int i = 1; 
+	int j = 0; 
+
+	while (line[i] != ')' && line[i] != '\0') { 
+		label[j] = line[i]; 
+		i++; 
+		j++; 
+	}
+	label[j] = '\0'; 
+	return label;
+}
 
 
 

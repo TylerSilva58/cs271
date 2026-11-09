@@ -1,5 +1,5 @@
 /****************************************
- * C-ploration 4 for CS 271
+ * C-ploration for CS 271
  * 
  * [NAME] Tyler Silva	
  * [TERM] FALL 2026
