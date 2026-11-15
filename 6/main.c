@@ -18,7 +18,8 @@ int main(int argc, const char *argv[]) {
 		return 1;
 	}
 	parse(file);
-	
+	symtable_print_labels();
+
 	fclose(file);
 	return 0;
 }
