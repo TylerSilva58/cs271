@@ -5,8 +5,9 @@
  * [TERM] FALL 2026
  *
  ****************************************/
-#ifndef SYMTABLE_H
-#define SYMTABLE_H
+#ifndef __SYMTABLE_H__
+#define __SYMTABLE_H__
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

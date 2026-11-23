@@ -9,7 +9,6 @@
 
 Symbol *hashArray[SYMBOL_TABLE_SIZE];
 
-// djb2 hash, mod by table size so it stays in bounds
 int hash(char *str) {
 	unsigned long hash = 5381;
 	int c;
@@ -21,7 +20,6 @@ int hash(char *str) {
 	return hash % SYMBOL_TABLE_SIZE;
 }
 
-// look up a label, NULL if it's not there
 Symbol *symtable_find(char *key) {
 	int hashIndex = hash(key);
 
@@ -37,7 +35,6 @@ Symbol *symtable_find(char *key) {
 	return NULL;
 }
 
-// add a label, slide to the next open spot if taken
 void symtable_insert(char *key, hack_addr addr) {
 	Symbol *item = (Symbol *) malloc(sizeof(Symbol));
 	item->name = strdup(key);
@@ -53,7 +50,6 @@ void symtable_insert(char *key, hack_addr addr) {
 	hashArray[hashIndex] = item;
 }
 
-// prints the whole table
 void symtable_display_table() {
 	int i = 0;
 
@@ -68,7 +64,6 @@ void symtable_display_table() {
 	printf("\n");
 }
 
-// prints every label as {name,addr}
 void symtable_print_labels() {
 	int i = 0;
 	for (i = 0; i < SYMBOL_TABLE_SIZE; i++) {

@@ -6,19 +6,19 @@
  * 
  ****************************************/
 #include "parser.h"
+#include "error.h"
 
 int main(int argc, const char *argv[]) { 
-	if (argc < 2) { 
-		printf("Usage: %s <filename>\n", argv[0]);
-		return 1;
+	if (argc != 2) {
+		exit_program(EXIT_INCORRECT_ARGUMENTS, argv[0]);
 	}
+
 	FILE *file = fopen(argv[1], "r");
-	if (file == NULL){ 
-		printf("Error: Cannot open file requested\n");
-		return 1;
+	if (file == NULL) {
+		exit_program(EXIT_CANNOT_OPEN_FILE, argv[1]);
 	}
 	parse(file);
-	symtable_print_labels();
+	
 
 	fclose(file);
 	return 0;

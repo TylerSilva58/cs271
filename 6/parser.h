@@ -5,12 +5,21 @@
  * [TERM] FALL 2026
  * 
  ****************************************/
-#ifndef PARSE_H
-#define PARSE_H
+#ifndef __PARSER_H__
+#define __PARSER_H__
+
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <ctype.h>
 #include "symtable.h"
+#include "error.h"
+
 #define MAX_LINE_LENGTH  200
 #define MAX_LABEL_LENGTH (MAX_LINE_LENGTH - 2)
+#define MAX_HACK_ADDRESS INT16_MAX
+#define MAX_INSTRUCTIONS MAX_HACK_ADDRESS
 
 /** prototypes **/
 char *strip(char *s);
