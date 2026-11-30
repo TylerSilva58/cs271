@@ -6,6 +6,11 @@
  * 
  ****************************************/
 #include "parser.h"
+#include "hack.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>	
 
 char *strip(char *s){	
 
@@ -29,8 +34,10 @@ char *strip(char *s){
 void parse(FILE * file){
 	char line[MAX_LINE_LENGTH];
 	unsigned int line_num = 0;  
-	unsigned int instr_num = 0; 
+	unsigned int instr_num = 0;
+	instruction instr;
 
+	add_predefined_symbols();
 	while (fgets(line, sizeof(line), file)) {
 		line_num++;
 
@@ -48,6 +55,11 @@ void parse(FILE * file){
 
 		if (is_Atype(line)) {
 			inst_type = 'A';
+
+			if (!parse_A_instruction(line, &instr.instr.a)) {
+				exit_program(EXIT_INVALID_A_INSTR, line_num, line);
+			}
+			instr.itype = INST_A;
 		} else if (is_label(line)) {
 			inst_type = 'L';
 
@@ -71,7 +83,7 @@ void parse(FILE * file){
 			continue;
 		}
 
-		printf("%u: %c  %s\n", instr_num, inst_type, line);
+		(void)inst_type;
 		instr_num++;
 	}
 }
@@ -106,6 +118,36 @@ char *extract_label(const char *line, char *label) {
 	}
 	label[j] = '\0'; 
 	return label;
+}
+
+void add_predefined_symbols() {
+	for (int i = 0; i < NUM_PREDEFINED_SYMBOLS; i++) {
+		predefined_symbol sym = predefined_symbols[i];
+		symtable_insert(sym.name, sym.address);
+	}
+}
+
+bool parse_A_instruction(const char *line, a_instruction *instr) {
+	char *s = (char *)malloc(strlen(line));		/* no +1: we skip the '@' */
+	strcpy(s, line + 1);
+
+	char *s_end = NULL;
+	long result = strtol(s, &s_end, 10);
+
+	if (s == s_end) {
+		instr->operand.label = (char *)malloc(strlen(line));
+		strcpy(instr->operand.label, s);
+		instr->is_addr = false;
+	} else if (*s_end != 0) {
+		free(s);
+		return false;
+	} else {
+		instr->operand.address = result;
+		instr->is_addr = true;
+	}
+
+	free(s);
+	return true;
 }
 
 

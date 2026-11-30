@@ -15,6 +15,7 @@
 #include <ctype.h>
 #include "symtable.h"
 #include "error.h"
+#include "hack.h"
 
 #define MAX_LINE_LENGTH  200
 #define MAX_LABEL_LENGTH (MAX_LINE_LENGTH - 2)
@@ -34,12 +35,14 @@ bool is_Ctype(const char *);
 
 char *extract_label(const char *line, char* label);
 
+void add_predefined_symbols(); 
+
 typedef int16_t opcode; 
 
 typedef enum instr_type {
-	INVALID = -1, 
-	A_TYPE, 
-	C_TYPE, 
+	INST_INVALID = -1, 
+	INST_A, 
+	INST_C, 
 } instr_type; 
 
 typedef struct c_instruction { 
@@ -53,7 +56,7 @@ typedef struct a_instruction {
 	union { 
 		hack_addr address; 
 		char *label; 
-	} value; 
+	} operand; 
 
 	bool is_addr; 
 } a_instruction;
@@ -62,9 +65,11 @@ typedef struct instruction {
 	union { 
 		a_instruction a; 
 		c_instruction c; 
-	} value; 
+	} instr; 
 
-	instr_type type; 
+	instr_type itype;
 } instruction;
+
+bool parse_A_instruction(const char *line, a_instruction *instr);
 
 #endif
