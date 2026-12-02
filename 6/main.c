@@ -22,11 +22,11 @@ int main(int argc, const char *argv[]) {
 	instruction *instructions = malloc(MAX_INSTRUCTION_COUNT * sizeof(instruction));
 
 	int num_instructions = parse(file, instructions);
-	(void)num_instructions;	/* used in Project 6 */
-
-	// symtable_print_labels();
 
 	fclose(file);
+
+	assemble(argv[1], instructions, num_instructions);
+
 	free(instructions);
 	return 0;
 }

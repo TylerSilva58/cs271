@@ -61,11 +61,13 @@ int parse(FILE * file, instruction *instructions){
 			}
 			instr.itype = INST_A;
 
+			/*
 			if (instr.instr.a.is_addr) {
 				printf("A: %d\n", instr.instr.a.operand.address);
 			} else {
 				printf("A: %s\n", instr.instr.a.operand.label);
 			}
+			*/
 		} else if (is_label(line)) {
 			inst_type = 'L';
 
@@ -102,8 +104,8 @@ int parse(FILE * file, instruction *instructions){
 
 			instr.itype = INST_C;
 
-			printf("C: d=%d, c=%d, j=%d\n", instr.instr.c.dest,
-				instr.instr.c.comp, instr.instr.c.jump);
+			// printf("C: d=%d, c=%d, j=%d\n", instr.instr.c.dest,
+			// 	instr.instr.c.comp, instr.instr.c.jump);
 		} else {
 			continue;
 		}
@@ -195,4 +197,58 @@ void parse_C_instruction(char *line, c_instruction *instr) {
 	instr->dest = str_to_destid(dest);
 	instr->comp = str_to_compid(comp, &a);
 	instr->a = (a == 0) ? 0 : 1;
+}
+
+opcode instruction_to_opcode(c_instruction instr) {
+	opcode op = 0;
+	op |= (7 << 13);			/* 111 prefix          */
+	op |= (instr.a & 0x1) << 12;		/* a bit               */
+	op |= (instr.comp & 0x3F) << 6;		/* c1..c6              */
+	op |= (instr.dest & 0x7) << 3;		/* d1..d3              */
+	op |= (instr.jump & 0x7);		/* j1..j3              */
+	return op;
+}
+
+void assemble(const char * file_name, instruction* instructions, int num_instructions) {
+	char out_name[strlen(file_name) + strlen(".hack") + 1];
+	strcpy(out_name, file_name);
+	strcat(out_name, ".hack");
+
+	FILE *fout = fopen(out_name, "w");
+	if (fout == NULL) {
+		exit_program(EXIT_CANNOT_OPEN_FILE, out_name);
+	}
+
+	hack_addr next_var = 16;	/* variables start at RAM[16] */
+
+	for (int i = 0; i < num_instructions; i++) {
+		instruction *instr = &instructions[i];
+		opcode op = 0;
+
+		if (instr->itype == INST_A) {
+			if (instr->instr.a.is_addr) {
+				op = instr->instr.a.operand.address;
+			} else {
+				char *label = instr->instr.a.operand.label;
+				Symbol *sym = symtable_find(label);
+
+				if (sym == NULL) {
+					/* new variable */
+					symtable_insert(label, next_var);
+					op = next_var++;
+				} else {
+					op = sym->addr;
+				}
+
+				free(label);
+				instr->instr.a.operand.label = NULL;
+			}
+		} else if (instr->itype == INST_C) {
+			op = instruction_to_opcode(instr->instr.c);
+		}
+
+		fprintf(fout, "%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c\n", OPCODE_TO_BINARY(op));
+	}
+
+	fclose(fout);
 }

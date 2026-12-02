@@ -75,4 +75,8 @@ void parse_C_instruction(char *line, c_instruction *instr);
 
 int parse(FILE * file, instruction *instructions);
 
+opcode instruction_to_opcode(c_instruction instr);
+
+void assemble(const char * file_name, instruction* instructions, int num_instructions);
+
 #endif
