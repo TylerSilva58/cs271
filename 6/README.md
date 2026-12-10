@@ -34,7 +34,7 @@ If no file name provided, or the file cannot be opened, an error message will be
 ## Algorithm
 
 1. **First pass (`parse`):** Removes comments and whitespace, records each label `(LABEL)` and its corresponding instruction address, and records each A and C-instruction.
-2. **Second pass (`assemble`):** Each A-instruction is converted to binary line.
+2. **Second pass (`assemble`):** Each instruction is converted to a binary line.
     - If number is given in A-instruction, that is the address.
     - If the A-instruction contains a symbol, it is looked up in symbol table. Unseen symbols are variables with base address 16.
     - C-instruction is produced as `111 a cccccc ddd jjj`.
